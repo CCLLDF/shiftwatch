@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShiftWatch</title>
+<style>
+  body { margin: 24px 12px; font: 14px Arial, sans-serif; }
+  table { margin-top: 16px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { padding: 6px; border-bottom: 1px solid #ddd; text-align: right; }
+  th:first-child { text-align: left; font-weight: normal; }
+  input { vertical-align: middle; }
+</style>
+<label for="budget">Проверок за смену</label>
+<input id="budget" type="range" min="1" max="100" value="5">
+<output for="budget"></output>
+<table>
+  <thead>
+    <tr><th>Метод</th><th>Найдено</th><th>Recall</th><th>Precision</th></tr>
+  </thead>
+  <tbody>
+    <tr id="baseline"><th>Вибрация</th><td></td><td></td><td></td></tr>
+    <tr id="model"><th>LogReg</th><td></td><td></td><td></td></tr>
+  </tbody>
+</table>
+<script>
+const data = {"total": 194, "shifts": 113, "model": [29, 49, 61, 68, 77, 87, 92, 100, 106, 109, 115, 120, 121, 125, 130, 134, 137, 141, 145, 150, 153, 159, 162, 162, 165, 168, 171, 174, 175, 177, 178, 182, 184, 184, 184, 184, 185, 185, 185, 185, 185, 186, 186, 188, 189, 189, 189, 189, 189, 189, 189, 189, 190, 190, 190, 190, 190, 191, 191, 192, 192, 192, 192, 192, 192, 192, 192, 193, 193, 193, 193, 194, 194, 194, 194, 194, 194, 194, 194, 194, 194, 194, 194, 194, 194, 194, 194, 194, 194, 194, 194, 194, 194, 194, 194, 194, 194, 194, 194, 194], "baseline": [21, 34, 40, 48, 58, 66, 73, 79, 83, 91, 99, 105, 107, 111, 114, 119, 125, 129, 135, 138, 140, 143, 148, 149, 151, 156, 159, 160, 162, 164, 166, 167, 167, 170, 172, 173, 173, 174, 174, 174, 174, 174, 175, 176, 176, 176, 177, 177, 178, 179, 180, 182, 183, 183, 185, 185, 185, 187, 187, 187, 187, 188, 189, 189, 189, 190, 191, 191, 191, 191, 191, 191, 191, 191, 191, 191, 192, 192, 192, 192, 192, 192, 192, 192, 192, 193, 193, 193, 193, 193, 193, 194, 194, 194, 194, 194, 194, 194, 194, 194]};
+const slider = document.querySelector('#budget');
+const percent = value => (100 * value).toFixed(1).replace('.', ',') + '%';
+
+function update() {
+  const k = Number(slider.value);
+  document.querySelector('output').value = k;
+  for (const method of ['baseline', 'model']) {
+    const hits = data[method][k - 1];
+    const cells = document.getElementById(method).cells;
+    cells[1].textContent = hits + '/' + data.total;
+    cells[2].textContent = percent(hits / data.total);
+    cells[3].textContent = percent(hits / (k * data.shifts));
+  }
+}
+
+slider.addEventListener('input', update);
+update();
+</script>
+</html>
